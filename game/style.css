@@ -1,0 +1,360 @@
+/* Nusantara Tactics — layout and panels. The stage is a fixed 1280x800
+   design that scales to fit the window, so the board, the turn order
+   strip and the unit card always keep the same readable proportions. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #081e21 radial-gradient(1200px 700px at 30% 20%, #11424a 0%, #081e21 65%);
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  color: #f3ead2;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 800px;
+  transform-origin: center center;
+}
+
+/* ---------- top bar: brand, objective, turn order ---------- */
+
+#topbar {
+  position: absolute;
+  left: 14px; top: 10px;
+  width: 1252px; height: 66px;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+#brand {
+  width: 266px;
+  padding: 7px 14px;
+  background: linear-gradient(160deg, #17454d, #0e3238);
+  border: 2px solid #c9a44c;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.45);
+}
+#brand-name {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: .8px;
+  color: #ffd970;
+  text-shadow: 0 2px 0 #7a5a12;
+  white-space: nowrap;
+}
+#brand-sub { font-size: 12px; color: #bfe3da; letter-spacing: .4px; }
+
+#objective-box {
+  width: 292px;
+  padding: 7px 14px;
+  background: linear-gradient(160deg, #17454d, #0e3238);
+  border: 2px solid #2e7d8c;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  text-align: center;
+}
+#objective-line { font-size: 19px; font-weight: 800; color: #ffffff; white-space: nowrap; }
+#turn-line { font-size: 14px; font-weight: 700; color: #ffd970; }
+
+#turn-order-wrap {
+  flex: 1;
+  padding: 3px 12px 4px;
+  background: linear-gradient(160deg, #17454d, #0e3238);
+  border: 2px solid #2e7d8c;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  overflow: hidden;
+}
+#turn-order-label {
+  font-size: 10px; font-weight: 900; letter-spacing: 2.5px; color: #9fd8cb;
+}
+#turn-order { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+
+.order-chip {
+  position: relative;
+  width: 37px; height: 37px;
+  border-radius: 9px;
+  border: 2px solid rgba(255,255,255,.25);
+  background: #0a2a2f;
+  text-align: center;
+  flex: none;
+}
+.order-chip .chip-face { font-size: 17px; line-height: 24px; }
+.order-chip .chip-hp {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 5px;
+  background: rgba(0,0,0,.65); border-radius: 3px; overflow: hidden;
+}
+.order-chip .chip-hp i { display: block; height: 100%; background: #58d977; }
+.order-chip.team-player { border-color: #4da3ff; background: #123a5e; }
+.order-chip.team-enemy  { border-color: #ff6b5e; background: #5e1d16; }
+.order-chip.is-current {
+  outline: 3px solid #ffd970; outline-offset: 1px;
+  transform: scale(1.08);
+  z-index: 2;
+}
+.order-chip.is-done { opacity: .45; filter: grayscale(.7); }
+.order-chip.is-dead { opacity: .35; filter: grayscale(1); }
+.order-chip.is-dead::after {
+  content: "✕"; position: absolute; inset: 0;
+  font-size: 26px; font-weight: 900; color: #ff5147; line-height: 38px;
+}
+.order-divider {
+  flex: none; width: 18px; text-align: center;
+  font-size: 15px; font-weight: 900; color: #ffd970;
+}
+
+/* ---------- board ---------- */
+
+#board-wrap {
+  position: absolute;
+  left: 14px; top: 86px;
+  width: 852px; height: 642px;
+  padding: 6px;
+  background: linear-gradient(160deg, #6d4c22, #4a3315);
+  border: 2px solid #c9a44c;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.55);
+}
+#board { display: block; border-radius: 8px; cursor: pointer; }
+
+#phase-banner {
+  position: absolute;
+  left: 50%; top: 56px;
+  transform: translate(-50%, -50%);
+  padding: 14px 54px;
+  font-size: 40px; font-weight: 900; letter-spacing: 3px;
+  color: #ffffff;
+  background: linear-gradient(90deg, transparent, rgba(140,26,18,.92) 18%, rgba(140,26,18,.92) 82%, transparent);
+  text-shadow: 0 3px 0 rgba(0,0,0,.5);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 5;
+}
+#phase-banner.player-phase {
+  background: linear-gradient(90deg, transparent, rgba(18,74,140,.92) 18%, rgba(18,74,140,.92) 82%, transparent);
+}
+.hidden { display: none !important; }
+
+/* ---------- damage preview popup ---------- */
+
+#preview {
+  position: absolute;
+  width: 232px;
+  padding: 10px 12px 11px;
+  background: linear-gradient(165deg, #fff6dd, #f0dcab);
+  color: #33240a;
+  border: 3px solid #8a6420;
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.55);
+  z-index: 6;
+  pointer-events: none;
+}
+#preview.locked { pointer-events: auto; }
+#preview h4 { font-size: 16px; margin-bottom: 5px; }
+#preview .pv-row {
+  display: flex; justify-content: space-between;
+  font-size: 14px; font-weight: 700; padding: 1.5px 0;
+}
+#preview .pv-big { font-size: 17px; }
+#preview .pv-note {
+  margin-top: 5px; font-size: 12.5px; font-weight: 700; color: #7c4a12;
+  border-top: 1px dashed #b08d45; padding-top: 5px;
+}
+#preview .pv-counter { color: #a02c20; }
+#preview .pv-buttons { display: flex; gap: 8px; margin-top: 9px; }
+#preview .pv-buttons button {
+  flex: 1; padding: 8px 0; font-size: 15px; font-weight: 900;
+  border-radius: 8px; border: 2px solid #6d4c12; cursor: pointer;
+}
+#pv-confirm { background: #c93a2c; color: #fff; }
+#pv-confirm.heal { background: #2e9e57; }
+#pv-cancel { background: #fff6dd; color: #5c430f; }
+
+/* ---------- overlays: title, stage intro, victory, defeat, pause ---------- */
+
+#overlay {
+  position: absolute; inset: 6px;
+  border-radius: 8px;
+  background: rgba(6, 26, 30, .55);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 7;
+}
+.overlay-card {
+  width: 560px;
+  max-height: 600px;
+  padding: 26px 36px 24px;
+  text-align: center;
+  background: linear-gradient(170deg, #fdf3d7, #ecd9a8);
+  color: #33240a;
+  border: 4px solid #8a6420;
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.65);
+}
+.overlay-card h1 {
+  font-size: 44px; font-weight: 900; letter-spacing: 1px; color: #7c4a12;
+  text-shadow: 0 2px 0 #fff6dd;
+}
+.overlay-card h2 { font-size: 32px; font-weight: 900; color: #7c4a12; }
+.overlay-card .tagline { font-size: 16px; font-weight: 700; color: #6d5518; margin: 4px 0 12px; }
+.overlay-card p { font-size: 15px; line-height: 1.45; margin: 8px 0; }
+.overlay-card .howto {
+  text-align: left; font-size: 14.5px; line-height: 1.5;
+  background: rgba(255,255,255,.45); border: 1px solid #c8a75a;
+  border-radius: 10px; padding: 10px 16px; margin: 12px 0;
+}
+.overlay-card .stars { font-size: 52px; letter-spacing: 10px; color: #e0a81c; text-shadow: 0 3px 0 #8a6420; }
+.overlay-card .stars .dim { color: #cbb98a; text-shadow: none; }
+.overlay-card .result-grid {
+  display: flex; justify-content: center; gap: 34px; margin: 10px 0 4px;
+  font-size: 16px; font-weight: 800;
+}
+.overlay-card .result-grid b { display: block; font-size: 26px; color: #7c4a12; }
+.overlay-buttons { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+.overlay-buttons button, .stage-buttons button {
+  padding: 12px 18px; font-size: 17px; font-weight: 900;
+  border-radius: 10px; border: 2px solid #6d4c12; cursor: pointer;
+  background: linear-gradient(180deg, #2e8fa3, #1b6375); color: #ffffff;
+  box-shadow: 0 4px 0 #6d4c12;
+}
+.overlay-buttons button:hover, .stage-buttons button:hover { filter: brightness(1.12); }
+.overlay-buttons button.primary { background: linear-gradient(180deg, #d84a38, #a82c1e); font-size: 19px; }
+.stage-buttons { display: flex; gap: 9px; margin-top: 14px; }
+.stage-buttons button { flex: 1; font-size: 14.5px; padding: 10px 6px; line-height: 1.3; }
+.stage-buttons button small { display: block; font-size: 11.5px; font-weight: 700; opacity: .85; }
+
+/* ---------- side panel ---------- */
+
+#side-panel {
+  position: absolute;
+  left: 878px; top: 86px;
+  width: 388px; height: 642px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+#side-panel section {
+  flex: none;
+  background: linear-gradient(165deg, #17454d, #0e3238);
+  border: 2px solid #2e7d8c;
+  border-radius: 12px;
+  padding: 9px 13px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.4);
+}
+#side-panel h3 {
+  font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #9fd8cb;
+  margin-bottom: 6px;
+}
+
+#unit-card { min-height: 148px; }
+#unit-card .uc-head { display: flex; align-items: center; gap: 11px; }
+#unit-card .uc-face {
+  width: 46px; height: 46px; flex: none;
+  border-radius: 12px; border: 3px solid #4da3ff; background: #123a5e;
+  font-size: 27px; text-align: center; line-height: 42px;
+}
+#unit-card.enemy .uc-face { border-color: #ff6b5e; background: #5e1d16; }
+#unit-card .uc-name { font-size: 20px; font-weight: 900; color: #fff; line-height: 1.1; }
+#unit-card .uc-class { font-size: 13.5px; font-weight: 700; color: #ffd970; }
+#unit-card .uc-hpbar {
+  height: 13px; margin: 7px 0 3px; border-radius: 8px; overflow: hidden;
+  background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.35);
+  position: relative;
+}
+#unit-card .uc-hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #3fae5a, #6fe08a); }
+#unit-card .uc-hpbar.low i { background: linear-gradient(90deg, #c93a2c, #ff7a5e); }
+#unit-card .uc-hptext { font-size: 13px; font-weight: 800; color: #dff5ec; }
+#unit-card .uc-stats {
+  display: flex; gap: 7px; margin-top: 8px;
+}
+#unit-card .uc-stat {
+  flex: 1; text-align: center; padding: 5px 0 4px;
+  background: rgba(0,0,0,.32); border-radius: 8px;
+  font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #9fd8cb;
+}
+#unit-card .uc-stat b { display: block; font-size: 16px; color: #fff; letter-spacing: 0; }
+#unit-card .uc-ability { margin-top: 7px; font-size: 12.5px; line-height: 1.35; color: #f3ead2; }
+#unit-card .uc-terrain { margin-top: 3px; font-size: 12px; font-weight: 700; color: #ffd970; }
+#unit-card .uc-empty { font-size: 15px; line-height: 1.5; color: #dff5ec; padding: 8px 2px; }
+
+#terrain-card { font-size: 13.5px; line-height: 1.4; }
+#terrain-card b { color: #ffd970; }
+
+#action-hint {
+  font-size: 14.5px; font-weight: 800; color: #ffffff; min-height: 34px; line-height: 1.3;
+}
+#action-buttons { display: flex; gap: 8px; margin-top: 7px; }
+#action-buttons button {
+  flex: 1; padding: 7px 0; font-size: 15.5px; font-weight: 900;
+  border-radius: 10px; border: 2px solid #6d4c12; cursor: pointer;
+  background: linear-gradient(180deg, #f0dcab, #d9bc72); color: #4a3315;
+  box-shadow: 0 3px 0 #6d4c12;
+}
+#btn-end-turn {
+  flex: 1.35 !important;
+  background: linear-gradient(180deg, #d84a38, #a82c1e) !important;
+  color: #fff !important; font-size: 17px !important;
+}
+#action-buttons button:disabled { opacity: .38; cursor: default; box-shadow: none; }
+#system-buttons { display: flex; gap: 8px; margin-top: 8px; }
+#system-buttons button {
+  flex: 1; padding: 5px 0; font-size: 11.5px; font-weight: 800;
+  border-radius: 8px; border: 1px solid #2e7d8c; cursor: pointer;
+  background: rgba(0,0,0,.3); color: #bfe3da;
+}
+
+#legend-card ul { list-style: none; font-size: 12px; line-height: 1.38; }
+#legend-card .swatch {
+  display: inline-block; width: 15px; height: 15px; border-radius: 4px;
+  margin-right: 8px; vertical-align: -2px; border: 1px solid rgba(0,0,0,.5);
+}
+.sw-forest { background: #2e6b34; }
+.sw-hill { background: #c2a05e; }
+.sw-village { background: #b5651d; }
+.sw-river { background: #2b7fc4; }
+.sw-rock { background: #7d8590; }
+
+/* The log card takes whatever panel height the cards above leave, and
+   clips older lines inside its own border instead of spilling past the
+   panel bottom under the controls bar. The extra #side-panel prefix is
+   load-bearing: "#side-panel section { flex: none }" would otherwise
+   outrank a bare "#log-card" rule and size the card to its content. */
+#side-panel #log-card {
+  flex: 1; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+/* Newest line first; the log fills the card and the oldest visible line
+   fades out at the bottom edge rather than being cut mid-glyph. The fade
+   is capped at 35% of the log height so that when the unit card is tall
+   and the log shrinks below one line, the fade never eats the whole log
+   and the newest line stays readable. */
+#battle-log {
+  flex: 1; min-height: 0; overflow: hidden;
+  font-size: 13px; line-height: 1.45; color: #dff5ec;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - min(16px, 35%)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - min(16px, 35%)), transparent 100%);
+}
+#battle-log .log-enemy { color: #ffb3a7; }
+#battle-log .log-good { color: #a7e8b8; }
+#battle-log .log-sys { color: #ffd970; font-weight: 700; }
+
+/* ---------- bottom controls bar ---------- */
+
+#controls-bar {
+  position: absolute;
+  left: 14px; top: 738px;
+  width: 1252px; height: 50px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px;
+  background: linear-gradient(160deg, #17454d, #0e3238);
+  border: 2px solid #2e7d8c;
+  border-radius: 12px;
+  font-size: 14px; color: #bfe3da;
+}
+#controls-bar b { color: #ffd970; }

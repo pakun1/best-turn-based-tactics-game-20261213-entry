@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nusantara Tactics — a turn-based tactics game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="topbar">
+    <div id="brand">
+      <div id="brand-name">NUSANTARA TACTICS</div>
+      <div id="brand-sub">turn-based tactics of the archipelago</div>
+    </div>
+    <div id="objective-box">
+      <div id="objective-line">Defeat all enemies</div>
+      <div id="turn-line">Turn 1 · Your phase</div>
+    </div>
+    <div id="turn-order-wrap">
+      <div id="turn-order-label">TURN ORDER</div>
+      <div id="turn-order"></div>
+    </div>
+  </header>
+
+  <div id="board-wrap">
+    <canvas id="board" width="840" height="630"></canvas>
+    <div id="phase-banner" class="hidden"></div>
+    <div id="preview" class="hidden"></div>
+    <div id="overlay" class="hidden"></div>
+  </div>
+
+  <aside id="side-panel">
+    <section id="unit-card"></section>
+    <section id="terrain-card"></section>
+    <section id="action-box">
+      <div id="action-hint">Select one of your heroes.</div>
+      <div id="action-buttons">
+        <button id="btn-wait" type="button">Wait</button>
+        <button id="btn-undo" type="button">Undo move</button>
+        <button id="btn-end-turn" type="button">End Turn ▸</button>
+      </div>
+      <div id="system-buttons">
+        <button id="btn-restart" type="button">Restart (R)</button>
+        <button id="btn-pause" type="button">Pause (P)</button>
+        <button id="btn-mute" type="button">Sound: on (M)</button>
+        <button id="btn-title" type="button">Title</button>
+      </div>
+    </section>
+    <section id="legend-card">
+      <h3>Terrain</h3>
+      <ul>
+        <li><span class="swatch sw-forest"></span><b>Forest</b> cover: −20% to be hit · move cost 2</li>
+        <li><span class="swatch sw-hill"></span><b>Hill</b> +2 ATK, +1 range · move cost 2</li>
+        <li><span class="swatch sw-village"></span><b>Village</b> heals 4 HP at turn start</li>
+        <li><span class="swatch sw-river"></span><b>River</b> impassable — <b>bridge</b> only · <span class="swatch sw-rock"></span><b>Rock</b> impassable</li>
+      </ul>
+    </section>
+    <section id="log-card">
+      <h3>Battle log</h3>
+      <div id="battle-log"></div>
+    </section>
+  </aside>
+
+  <footer id="controls-bar">
+    <span><b>Mouse</b> click unit → blue tile to move → red-ringed enemy to attack</span>
+    <span><b>Arrows/WASD</b> cursor</span>
+    <span><b>Enter</b> select/confirm</span>
+    <span><b>Tab</b> next hero</span>
+    <span><b>E</b> end turn</span>
+    <span><b>Esc</b> cancel/pause</span>
+  </footer>
+</div>
+
+<script src="src/rng.js"></script>
+<script src="src/maps.js"></script>
+<script src="src/units.js"></script>
+<script src="src/board.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/input.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
